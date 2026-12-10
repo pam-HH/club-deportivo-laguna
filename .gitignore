@@ -1,0 +1,27 @@
+# Dependencias
+node_modules/
+
+# Secretos (solo se suben los .env.example)
+.env
+.env.*
+!.env.example
+
+# Builds
+dist/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+logs/
+.pm2/
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude Code local
+.claude/settings.local.json
