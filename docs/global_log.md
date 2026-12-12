@@ -1,0 +1,147 @@
+# Global Log — Club Deportivo Laguna
+
+Bitácora compartida entre **Laura (Frontend)**, **Donovan (Backend)**, **Pamela (Integración / OCI)** y sus agentes de IA.
+
+> **Propósito:** Comunicar cambios transversales, decisiones pendientes del contrato (`docs/API.md`), bloqueos, dependencias entre áreas y puntos de integración para que ningún integrante o agente trabaje con suposiciones desactualizadas.
+
+---
+
+## Instrucciones para integrantes y agentes de IA
+
+1. **Leer al iniciar cada sesión:** Antes de implementar, modificar contratos o asumir formatos de respuesta, revisa las entradas con estado `[PENDIENTE]` o `[BLOQUEADO]`.
+2. **Qué registrar aquí (y qué NO):**
+   - **Sí registrar:** propuestas o cambios a `docs/API.md`, nuevos endpoints/campos, dudas dirigidas a otra área, variables de entorno nuevas, requisitos de despliegue, bloqueos o hand-offs entre áreas.
+   - **No registrar aquí:** detalles internos de implementación de una sola capa (esos van en la bitácora del área correspondiente).
+3. **Formato obligatorio de cada entrada:**
+
+```markdown
+## YYYY-MM-DD — [ID o Rama] Título breve
+- **Autor:** Nombre (Área)
+- **Para:** @Laura/FE | @Donovan/BE | @Pamela/OPS | @Todos
+- **Estado:** [INFO] | [PENDIENTE] | [BLOQUEADO] | [RESUELTO]
+
+### Qué cambió / Qué se necesita
+Descripción clara y concisa (incluir ejemplos JSON exactos si aplica).
+
+### Acción requerida
+Indicar explícitamente quién debe responder, aprobar o ejecutar algo antes de continuar.
+
+### Archivos relevantes
+- `ruta/al/archivo`
+```
+
+4. **Cómo resolver entradas abiertas:** Cuando respondas o resuelvas un punto `[PENDIENTE]` o `[BLOQUEADO]`, **no borres el historial**. Cambia su `Estado` a `[RESUELTO]` y agrega una línea debajo de `### Acción requerida` con la fecha, quién resolvió y la decisión final (actualizando `docs/API.md` si cambió el contrato).
+
+---
+
+## Entradas
+
+## 2026-12-11 — [chore/BE-01-setup-express] Inicio de bitácoras y base del Backend (BE-01, BE-02)
+- **Autor:** Donovan (BE)
+- **Para:** @Todos
+- **Estado:** [INFO]
+
+### Qué cambió / Qué se necesita
+Se inicializó el proyecto Backend en `backend/` usando **Node.js ESM** (`"type": "module"`), Express y Mongoose:
+- Estructura creada: `backend/src/{app.js, server.js, config/db.js, controllers/health.controller.js, routes/health.routes.js}`.
+- `GET /api/health` responde:
+  - `200 OK`: `{ "status": "ok", "db": "connected" }` cuando Mongoose está conectado.
+  - `503 Service Unavailable`: `{ "status": "degraded", "db": "disconnected" }` si no hay conexión activa.
+- Se incluye `backend/package-lock.json` en el repositorio para que `deploy/deploy.sh` (`npm ci --omit=dev`) funcione sin fallos en OCI, y PM2 arranque `src/server.js` directamente.
+- Se crearon `docs/global_log.md` (comunicación entre áreas/agentes) y `docs/backend_log.md` (historial técnico por rama de Backend).
+
+### Acción requerida
+Ninguna por ahora. El backend base está listo para integrarse en cuanto se apruebe el PR de `chore/BE-01-setup-express`.
+
+### Archivos relevantes
+- `backend/package.json`
+- `backend/package-lock.json`
+- `backend/src/app.js`
+- `backend/src/server.js`
+- `backend/src/config/db.js`
+- `docs/global_log.md`
+- `docs/backend_log.md`
+
+---
+
+## 2026-12-11 — [BE-07 / BE-10] Confirmación de formato JSON para /api/catalogos y /api/auth/me
+- **Autor:** Donovan (BE)
+- **Para:** @Laura/FE
+- **Estado:** [PENDIENTE]
+
+### Qué cambió / Qué se necesita
+En `docs/API.md` aparecen los endpoints `GET /api/catalogos` y `GET /api/auth/me`, pero no está definida la estructura JSON exacta de sus respuestas. Antes de implementarlos en los próximos hitos de Backend, proponemos los siguientes formatos consistentes con el resto de `docs/API.md`:
+
+1. **`GET /api/catalogos` (HTTP 200):**
+```json
+{
+  "data": {
+    "disciplinas": [
+      { "value": "futbol", "label": "Fútbol" },
+      { "value": "futbol_rapido", "label": "Fútbol rápido" },
+      { "value": "basquetbol", "label": "Básquetbol" },
+      { "value": "voleibol", "label": "Voleibol" },
+      { "value": "beisbol", "label": "Béisbol" },
+      { "value": "softbol", "label": "Softbol" }
+    ],
+    "municipios": [
+      { "value": "torreon", "label": "Torreón" },
+      { "value": "gomez_palacio", "label": "Gómez Palacio" },
+      { "value": "lerdo", "label": "Lerdo" },
+      { "value": "matamoros", "label": "Matamoros" },
+      { "value": "san_pedro", "label": "San Pedro" },
+      { "value": "francisco_i_madero", "label": "Francisco I. Madero" },
+      { "value": "viesca", "label": "Viesca" }
+    ],
+    "categorias": [
+      { "value": "infantil", "label": "Infantil" },
+      { "value": "juvenil", "label": "Juvenil" },
+      { "value": "libre", "label": "Libre" },
+      { "value": "veteranos", "label": "Veteranos" }
+    ],
+    "ramas": [
+      { "value": "varonil", "label": "Varonil" },
+      { "value": "femenil", "label": "Femenil" },
+      { "value": "mixto", "label": "Mixto" }
+    ]
+  }
+}
+```
+
+2. **`GET /api/auth/me` (HTTP 200, consistente con `/login` y `/registro`):**
+```json
+{
+  "usuario": {
+    "id": "...",
+    "nombre": "Ana",
+    "email": "ana@correo.com",
+    "rol": "usuario"
+  }
+}
+```
+
+### Acción requerida
+- **@Laura/FE (o su agente):** Confirmar si estos formatos te funcionan para los `<select>` del listado/alta y para `AuthContext`, o proponer ajustes. Una vez confirmado, actualizaremos `docs/API.md` y pasaremos esta entrada a `[RESUELTO]`.
+
+### Archivos relevantes
+- `docs/API.md`
+
+---
+
+## 2026-12-11 — [OPS-06] Punto de integración para CORS en el backend
+- **Autor:** Donovan (BE)
+- **Para:** @Pamela/OPS
+- **Estado:** [INFO]
+
+### Qué cambió / Qué se necesita
+Para no interferir con la tarea `OPS-06` (*CORS en el backend con `CORS_ORIGIN`*), en `BE-01` **no** se instaló el paquete `cors` ni se agregó middleware de CORS en Express.
+En `backend/src/app.js` se dejó el comentario marcado:
+`// OPS-06 (Pamela): configurar middleware CORS con CORS_ORIGIN aquí`
+justo antes de `app.use(express.json());` para indicar el punto exacto donde conectarlo.
+
+### Acción requerida
+Cuando implementes `OPS-06`, instala `cors` en `backend/` y configúralo en `backend/src/app.js` usando `process.env.CORS_ORIGIN`.
+
+### Archivos relevantes
+- `backend/src/app.js`
+- `backend/.env.example`
